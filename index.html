@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tour Application Package · Supabase · Student Advance Collection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: #f0f4fa;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1300px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #1e3c72;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subhead {
+            color: #2c3e50;
+            margin-bottom: 2rem;
+            border-left: 5px solid #2a7faa;
+            padding-left: 1rem;
+            font-weight: 400;
+            background: linear-gradient(to right, #e9f0f9, transparent);
+            border-radius: 0 8px 8px 0;
+            padding: 0.6rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .supabase-badge {
+            background: #1e7e5a;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 22px;
+            box-shadow: 0 12px 28px rgba(0, 20, 40, 0.08), 0 2px 8px rgba(0, 0, 0, 0.02);
+            padding: 1.8rem 1.6rem;
+            transition: transform 0.15s ease;
+            border: 1px solid #e5edf5;
+        }
+
+        .card:hover {
+            box-shadow: 0 18px 32px rgba(0, 30, 60, 0.12);
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1e3c72;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #b6d0e8;
+            padding-bottom: 0.65rem;
+        }
+
+        .card h2 i {
+            color: #2a7faa;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1e3c72;
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #d3e0ec;
+            border-radius: 14px;
+            font-size: 1rem;
+            background: #fbfdff;
+            transition: 0.2s;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #2a7faa;
+            box-shadow: 0 0 0 4px rgba(42, 127, 170, 0.1);
+            background: white;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 40px;
+            padding: 0.85rem 1.6rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            background: white;
+            border: 1.5px solid transparent;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background: #1e3c72;
+            color: white;
+            box-shadow: 0 8px 18px -6px #1e3c72;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #14315a;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e9f0f9;
+            color: #1e3c72;
+            border: 1.5px solid #cbdae9;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #d7e4f2;
+            border-color: #2a7faa;
+        }
+
+        .btn-success {
+            background: #1e7e5a;
+            color: white;
+            box-shadow: 0 8px 18px -6px #1e7e5a;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #14684a;
+        }
+
+        .btn-warning {
+            background: #b45f06;
+            color: white;
+            box-shadow: 0 8px 18px -6px #b45f06;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #9b4f00;
+        }
+
+        .btn-danger {
+            background: #b02a37;
+            color: white;
+            box-shadow: 0 8px 18px -6px #b02a37;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #8f1f2a;
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.7rem;
+            font-size: 0.78rem;
+            border-radius: 30px;
+            gap: 4px;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .student-list, .advance-list {
+            margin-top: 1.2rem;
+            background: #f7faff;
+            border-radius: 16px;
+            padding: 0.8rem;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dde8f2;
+            font-size: 0.9rem;
+        }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid #d9e4f0;
+            background: white;
+            margin-bottom: 6px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            flex-wrap: wrap;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-item .info {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .list-item .actions {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .badge {
+            background: #e2ebf5;
+            border-radius: 20px;
+            padding: 0.2rem 0.7rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        /* ========== ATTRACTIVE REPORT SECTION ========== */
+        .report-area {
+            background: #ffffff;
+            border-radius: 26px;
+            padding: 0;
+            margin-top: 0.5rem;
+            border: 1px solid #e5edf5;
+            box-shadow: 0 20px 50px -12px rgba(20, 45, 90, 0.18);
+            overflow: hidden;
+        }
+
+        .report-banner {
+            background: linear-gradient(120deg, #1e3c72 0%, #2a7faa 55%, #3fa0c9 100%);
+            padding: 1.8rem 2rem;
+            color: white;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .report-banner::after {
+            content: '\f201\f1b9';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: -10px;
+            top: -20px;
+            font-size: 8rem;
+            opacity: 0.07;
+            transform: rotate(-12deg);
+            letter-spacing: -20px;
+            pointer-events: none;
+        }
+
+        .report-banner h2 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            margin: 0;
+            border: none;
+            padding: 0;
+        }
+
+        .report-banner h2 i {
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 16px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            backdrop-filter: blur(4px);
+        }
+
+        .report-banner .export-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            z-index: 1;
+        }
+
+        .btn-light {
+            background: rgba(255, 255, 255, 0.16);
+            color: white;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(6px);
+            box-shadow: none;
+        }
+
+        .btn-light:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.30);
+            transform: translateY(-2px);
+        }
+
+        .btn-light-pdf { background: #d64b5a; border-color: #d64b5a; }
+        .btn-light-pdf:hover:not(:disabled) { background: #c03a49; }
+
+        .btn-light-excel { background: #1e8f62; border-color: #1e8f62; }
+        .btn-light-excel:hover:not(:disabled) { background: #157a51; }
+
+        /* Summary stat cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            padding: 1.5rem 2rem 0.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, #f7fbff, #eef6fd);
+            border: 1px solid #dcebf7;
+            border-radius: 18px;
+            padding: 1.1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 22px -10px rgba(30, 60, 114, 0.25);
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.blue { background: linear-gradient(135deg, #2a7faa, #1e3c72); }
+        .stat-icon.green { background: linear-gradient(135deg, #2ecc8f, #1e7e5a); }
+        .stat-icon.orange { background: linear-gradient(135deg, #f6a34a, #d97706); }
+        .stat-icon.purple { background: linear-gradient(135deg, #9b7ede, #6d4bc0); }
+
+        .stat-info .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #6b86a0;
+            font-weight: 600;
+        }
+
+        .stat-info .stat-value {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #1e3c72;
+            line-height: 1.15;
+            margin-top: 2px;
+        }
+
+        /* Table styling */
+        .report-table-wrap {
+            padding: 1.2rem 2rem 2rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 18px;
+            border: 1px solid #d9e7f3;
+            background: white;
+            box-shadow: 0 6px 18px -8px rgba(30, 60, 114, 0.10);
+        }
+
+        table.report-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.92rem;
+            min-width: 620px;
+        }
+
+        table.report-table th {
+            background: linear-gradient(115deg, #1e3c72, #2a6a9e);
+            color: white;
+            padding: 1rem 1.2rem;
+            text-align: left;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        table.report-table th:first-child { border-top-left-radius: 17px; }
+        table.report-table th:last-child { border-top-right-radius: 17px; }
+
+        table.report-table td {
+            padding: 0.85rem 1.2rem;
+            border-bottom: 1px solid #edf3f9;
+            color: #1e2e42;
+            vertical-align: middle;
+        }
+
+        table.report-table tr:last-child td { border-bottom: none; }
+        table.report-table tbody tr:nth-child(even) td { background: #f8fbff; }
+        table.report-table tbody tr:hover td { background: #eaf3fc; transition: background 0.15s; }
+
+        .cell-name {
+            font-weight: 600;
+            color: #1e3c72;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2a7faa, #1e3c72);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            text-transform: uppercase;
+        }
+
+        .class-pill {
+            display: inline-block;
+            background: #e8f1fb;
+            color: #1e5c8a;
+            border-radius: 30px;
+            padding: 0.28rem 0.85rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1px solid #cfe2f4;
+        }
+
+        .sex-pill {
+            display: inline-block;
+            border-radius: 30px;
+            padding: 0.24rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .sex-pill.male { background: #e3f0ff; color: #1e5c8a; }
+        .sex-pill.female { background: #fde8f2; color: #a3286b; }
+        .sex-pill.other { background: #efeaff; color: #6741b8; }
+
+        .amount-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #e6faf2, #d3f5e6);
+            color: #116b4a;
+            border: 1px solid #b3ebd2;
+            border-radius: 12px;
+            padding: 0.35rem 0.95rem;
+            font-weight: 700;
+            font-size: 0.92rem;
+            white-space: nowrap;
+        }
+
+        .amount-badge.zero {
+            background: #f3f6f9;
+            color: #8a9bb0;
+            border-color: #e2e9f1;
+        }
+
+        .mobile-cell {
+            font-size: 0.85rem;
+            color: #526b85;
+            letter-spacing: 0.3px;
+        }
+
+        table.report-table tfoot td {
+            background: #f0f6fd;
+            font-weight: 700;
+            color: #1e3c72;
+            font-size: 0.95rem;
+            padding: 1rem 1.2rem;
+            border-top: 2px solid #cfe2f4;
+        }
+
+        .empty-message {
+            padding: 3rem 2rem;
+            text-align: center;
+            color: #6f8aa8;
+            font-style: italic;
+            background: #f7fbff;
+            border-radius: 16px;
+            margin: 1rem 2rem 2rem;
+            border: 1.5px dashed #cfe2f4;
+        }
+
+        .empty-message i {
+            display: block;
+            font-size: 2.2rem;
+            color: #b6d0e8;
+            margin-bottom: 0.6rem;
+        }
+
+        /* Backup card */
+        .backup-card {
+            background: linear-gradient(135deg, #f0f7ff, #ffffff);
+            border: 1.5px solid #c2d9ee;
+        }
+
+        .backup-card h2 i { color: #1e7e5a; }
+
+        .backup-info {
+            font-size: 0.85rem;
+            color: #375f7a;
+            margin-bottom: 1rem;
+            background: #e9f2fb;
+            padding: 0.6rem 0.9rem;
+            border-radius: 12px;
+            border-left: 4px solid #1e7e5a;
+        }
+
+        .file-input-label {
+            background: #e9f0f9;
+            border-radius: 40px;
+            padding: 0.7rem 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            border: 1.5px dashed #2a7faa;
+            color: #1e3c72;
+            transition: 0.2s;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .file-input-label:hover {
+            background: #d7e4f2;
+            border-style: solid;
+        }
+
+        input[type="file"] { display: none; }
+
+        .footer-note {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #7a94ae;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 25, 45, 0.45);
+            backdrop-filter: blur(3px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem 1.8rem;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+            animation: pop 0.2s ease;
+        }
+
+        @keyframes pop {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h3 {
+            font-size: 1.35rem;
+            color: #1e3c72;
+            margin-bottom: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal .form-group { margin-bottom: 1rem; }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 1.5rem;
+            justify-content: flex-end;
+        }
+
+        .action-icon-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            padding: 0.3rem 0.5rem;
+            border-radius: 8px;
+            transition: 0.15s;
+        }
+
+        .action-icon-btn:hover { background: #eef4fb; }
+        .action-icon-btn.edit { color: #1e7e5a; }
+        .action-icon-btn.delete { color: #b02a37; }
+
+        .status-msg {
+            font-size: 0.85rem;
+            color: #1e7e5a;
+            font-weight: 500;
+            margin-top: 0.8rem;
+        }
+
+        .status-msg.error { color: #b02a37; }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #1e3c72;
+            margin-bottom: 1rem;
+            background: #e9f2fb;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            width: fit-content;
+            border: 1px solid #c2d9ee;
+        }
+
+        .connection-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ccc;
+            animation: pulse 1.5s infinite;
+        }
+
+        .connection-dot.online { background: #1e7e5a; animation: none; }
+        .connection-dot.offline { background: #b02a37; animation: none; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        @media (max-width: 700px) {
+            .report-banner { padding: 1.4rem; }
+            .report-banner h2 { font-size: 1.3rem; }
+            .stats-row { padding: 1.2rem 1.2rem 0.3rem; }
+            .report-table-wrap { padding: 0.8rem 1rem 1.4rem; }
+            .empty-message { margin: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1><i class="fas fa-bus" style="color: #2a7faa;"></i> Tour Advance Manager</h1>
+    <div class="subhead">
+        <span class="supabase-badge"><i class="fas fa-cloud"></i> Supabase</span>
+        Student details · Advance collection · PDF & Excel reports · Bulk upload · Backup & Restore · Edit / Delete
+    </div>
+
+    <!-- Connection status -->
+    <div class="connection-status" id="connectionStatus">
+        <span class="connection-dot" id="connectionDot"></span>
+        <span id="connectionText">Connecting to Supabase…</span>
+    </div>
+
+    <!-- Grid: student, advance, bulk upload -->
+    <div class="grid">
+        <!-- 1. STUDENT ENTRY -->
+        <div class="card">
+            <h2><i class="fas fa-user-graduate"></i> 1. Student details</h2>
+            <div class="form-group">
+                <label><i class="fas fa-id-card"></i> Full name</label>
+                <input type="text" id="studentName" placeholder="e.g. Rohan Sharma" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-school"></i> Class</label>
+                <input type="text" id="studentClass" placeholder="e.g. 10-A" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-venus-mars"></i> Sex</label>
+                <select id="studentSex">
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-mobile-alt"></i> Mobile number</label>
+                <input type="tel" id="studentMobile" placeholder="e.g. 9876543210" autocomplete="off">
+            </div>
+            <button class="btn btn-primary btn-block" id="addStudentBtn"><i class="fas fa-plus-circle"></i> Add student</button>
+
+            <div style="margin-top: 1.2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 600; color: #1e3c72; font-size: 0.9rem;"><i class="fas fa-list"></i> Registered students</span>
+                    <span class="badge" id="studentCountBadge">0</span>
+                </div>
+                <div id="studentListContainer" class="student-list">
+                    <div class="empty-message" style="padding: 1rem; margin: 0; border: none; background: transparent;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 1.2rem;"></i> Loading students…
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. ADVANCE COLLECTION -->
+        <div class="card">
+            <h2><i class="fas fa-hand-holding-usd"></i> 2. Advance collection</h2>
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Student name</label>
+                <select id="advanceStudentName">
+                    <option value="">— select student —</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-rupee-sign"></i> Amount (₹)</label>
+                <input type="number" id="advanceAmount" placeholder="e.g. 500" min="0" step="1">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-calendar-alt"></i> Date</label>
+                <input type="date" id="advanceDate">
+            </div>
+            <button class="btn btn-success btn-block" id="addAdvanceBtn"><i class="fas fa-save"></i> Record advance</button>
+
+            <div style="margin-top: 1.2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 600; color: #1e3c72; font-size: 0.9rem;"><i class="fas fa-receipt"></i> All advances (receipts)</span>
+                    <span class="badge" id="advanceCountBadge">0</span>
+                </div>
+                <div id="advanceListContainer" class="advance-list">
+                    <div class="empty-message" style="padding: 1rem; margin: 0; border: none; background: transparent;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 1.2rem;"></i> Loading advances…
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. BULK UPLOAD (students) -->
+        <div class="card">
+            <h2><i class="fas fa-upload"></i> Bulk upload students</h2>
+            <p style="font-size: 0.9rem; color: #375f7a; margin-bottom: 1rem;">
+                Upload a CSV or Excel file with columns: <strong>Name, Class, Sex, Mobile</strong>.
+            </p>
+            <label for="bulkFileInput" class="file-input-label">
+                <i class="fas fa-file-csv"></i> Choose CSV / Excel file
+            </label>
+            <input type="file" id="bulkFileInput" accept=".csv, .xlsx, .xls">
+            <div style="margin-top: 1rem; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-secondary" id="downloadSampleBtn" style="flex:1;">
+                    <i class="fas fa-download"></i> Sample CSV
+                </button>
+                <button class="btn btn-warning" id="uploadBulkBtn" style="flex:1;" disabled>
+                    <i class="fas fa-cloud-upload-alt"></i> Upload
+                </button>
+            </div>
+            <div id="bulkStatus" class="status-msg"></div>
+        </div>
+    </div>
+
+    <!-- BACKUP & RESTORE SECTION -->
+    <div class="card backup-card" style="margin-bottom: 2.5rem;">
+        <h2><i class="fas fa-database"></i> Backup & Restore data</h2>
+        <div class="backup-info">
+            <i class="fas fa-info-circle"></i> Export all students and advances to a JSON file, or restore from a previous backup. Useful when switching devices or before clearing data.
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+            <button class="btn btn-primary" id="backupBtn" style="flex:1; min-width: 180px;">
+                <i class="fas fa-download"></i> Back up data (JSON)
+            </button>
+            <label for="restoreFileInput" class="btn btn-secondary" style="flex:1; min-width: 180px; cursor: pointer; margin-bottom:0;">
+                <i class="fas fa-upload"></i> Restore from backup
+            </label>
+            <input type="file" id="restoreFileInput" accept=".json" style="display:none;">
+            <button class="btn btn-danger" id="clearAllBtn" style="flex:0 0 auto;">
+                <i class="fas fa-trash-alt"></i> Clear all
+            </button>
+        </div>
+        <div id="backupStatus" class="status-msg"></div>
+    </div>
+
+    <!-- ========== ATTRACTIVE REPORT SECTION ========== -->
+    <div class="report-area" id="reportArea">
+        <!-- Banner with title + export buttons -->
+        <div class="report-banner">
+            <h2><i class="fas fa-chart-pie"></i> 3. Tour Advance Report</h2>
+            <div class="export-group">
+                <button class="btn btn-light btn-light-pdf" id="exportPdfBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+                <button class="btn btn-light btn-light-excel" id="exportExcelBtn"><i class="fas fa-file-excel"></i> Excel</button>
+            </div>
+        </div>
+
+        <!-- Summary statistics -->
+        <div class="stats-row" id="statsRow">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <div class="stat-label">Students</div>
+                    <div class="stat-value" id="statStudents">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-receipt"></i></div>
+                <div class="stat-info">
+                    <div class="stat-label">Receipts</div>
+                    <div class="stat-value" id="statReceipts">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange"><i class="fas fa-coins"></i></div>
+                <div class="stat-info">
+                    <div class="stat-label">Total collected</div>
+                    <div class="stat-value" id="statTotal">₹0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <div class="stat-label">Avg. advance</div>
+                    <div class="stat-value" id="statAvg">₹0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="report-table-wrap">
+            <div class="table-wrapper">
+                <table class="report-table" id="reportTable">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Class</th>
+                            <th>Sex</th>
+                            <th>Mobile</th>
+                            <th style="text-align:right;">Total Advance (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTableBody"></tbody>
+                    <tfoot id="reportTableFoot" style="display:none;">
+                        <tr>
+                            <td colspan="4" style="text-align:right;">Grand Total</td>
+                            <td style="text-align:right;" id="grandTotalCell">₹0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div id="reportEmptyMessage" class="empty-message">
+                    <i class="fas fa-chart-bar"></i>
+                    No data to display. Add students and advances to build the report.
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-note">Tour application package · data stored in Supabase · project ref: dcfqzylexqrgiiaztmek</div>
+</div>
+
+<!-- EDIT STUDENT MODAL -->
+<div class="modal-overlay" id="editStudentModal">
+    <div class="modal">
+        <h3><i class="fas fa-user-edit"></i> Edit student</h3>
+        <input type="hidden" id="editStudentId">
+        <div class="form-group">
+            <label>Full name</label>
+            <input type="text" id="editStudentName">
+        </div>
+        <div class="form-group">
+            <label>Class</label>
+            <input type="text" id="editStudentClass">
+        </div>
+        <div class="form-group">
+            <label>Sex</label>
+            <select id="editStudentSex">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Mobile number</label>
+            <input type="tel" id="editStudentMobile">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" id="cancelEditStudentBtn">Cancel</button>
+            <button class="btn btn-primary" id="saveEditStudentBtn"><i class="fas fa-check"></i> Save changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT ADVANCE MODAL -->
+<div class="modal-overlay" id="editAdvanceModal">
+    <div class="modal">
+        <h3><i class="fas fa-receipt"></i> Edit advance receipt</h3>
+        <input type="hidden" id="editAdvanceId">
+        <div class="form-group">
+            <label>Student name</label>
+            <select id="editAdvanceStudentName"></select>
+        </div>
+        <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" id="editAdvanceAmount" min="0" step="1">
+        </div>
+        <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="editAdvanceDate">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" id="cancelEditAdvanceBtn">Cancel</button>
+            <button class="btn btn-primary" id="saveEditAdvanceBtn"><i class="fas fa-check"></i> Save changes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ============================================================
+        // SUPABASE CONFIGURATION
+        // ============================================================
+        const SUPABASE_URL = 'https://dfcqzylexqrgiiaztmek.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_g9_aJeTjFIWmaLODPSNwlA_RwTc0jSg';
+
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // ---------- Data store (cached from Supabase) ----------
+        let students = [];          // { id, name, class, sex, mobile }
+        let advances = [];         // { id, student_id, student_name, amount, date }
+        let isOnline = false;
+
+        const uid = () => Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+
+        // DOM elements
+        const studentNameInput = document.getElementById('studentName');
+        const studentClassInput = document.getElementById('studentClass');
+        const studentSexSelect = document.getElementById('studentSex');
+        const studentMobileInput = document.getElementById('studentMobile');
+        const addStudentBtn = document.getElementById('addStudentBtn');
+
+        const advanceStudentSelect = document.getElementById('advanceStudentName');
+        const advanceAmountInput = document.getElementById('advanceAmount');
+        const advanceDateInput = document.getElementById('advanceDate');
+        const addAdvanceBtn = document.getElementById('addAdvanceBtn');
+
+        const studentListContainer = document.getElementById('studentListContainer');
+        const advanceListContainer = document.getElementById('advanceListContainer');
+        const studentCountBadge = document.getElementById('studentCountBadge');
+        const advanceCountBadge = document.getElementById('advanceCountBadge');
+
+        const reportTableBody = document.getElementById('reportTableBody');
+        const reportTableFoot = document.getElementById('reportTableFoot');
+        const reportEmptyMessage = document.getElementById('reportEmptyMessage');
+        const grandTotalCell = document.getElementById('grandTotalCell');
+
+        // Stats
+        const statStudents = document.getElementById('statStudents');
+        const statReceipts = document.getElementById('statReceipts');
+        const statTotal = document.getElementById('statTotal');
+        const statAvg = document.getElementById('statAvg');
+
+        const bulkFileInput = document.getElementById('bulkFileInput');
+        const uploadBulkBtn = document.getElementById('uploadBulkBtn');
+        const downloadSampleBtn = document.getElementById('downloadSampleBtn');
+        const bulkStatus = document.getElementById('bulkStatus');
+
+        const backupBtn = document.getElementById('backupBtn');
+        const restoreFileInput = document.getElementById('restoreFileInput');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const backupStatus = document.getElementById('backupStatus');
+
+        // Connection status
+        const connectionDot = document.getElementById('connectionDot');
+        const connectionText = document.getElementById('connectionText');
+
+        // Modal elements
+        const editStudentModal = document.getElementById('editStudentModal');
+        const editStudentId = document.getElementById('editStudentId');
+        const editStudentName = document.getElementById('editStudentName');
+        const editStudentClass = document.getElementById('editStudentClass');
+        const editStudentSex = document.getElementById('editStudentSex');
+        const editStudentMobile = document.getElementById('editStudentMobile');
+        const cancelEditStudentBtn = document.getElementById('cancelEditStudentBtn');
+        const saveEditStudentBtn = document.getElementById('saveEditStudentBtn');
+
+        const editAdvanceModal = document.getElementById('editAdvanceModal');
+        const editAdvanceId = document.getElementById('editAdvanceId');
+        const editAdvanceStudentName = document.getElementById('editAdvanceStudentName');
+        const editAdvanceAmount = document.getElementById('editAdvanceAmount');
+        const editAdvanceDate = document.getElementById('editAdvanceDate');
+        const cancelEditAdvanceBtn = document.getElementById('cancelEditAdvanceBtn');
+        const saveEditAdvanceBtn = document.getElementById('saveEditAdvanceBtn');
+
+        // ---------- Helpers ----------
+        function setConnectionStatus(online, message) {
+            isOnline = online;
+            connectionDot.className = 'connection-dot ' + (online ? 'online' : 'offline');
+            connectionText.textContent = message;
+            // Enable/disable action buttons
+            addStudentBtn.disabled = !online;
+            addAdvanceBtn.disabled = !online;
+        }
+
+        function showError(prefix, error) {
+            console.error(prefix, error);
+            return `${prefix}: ${error.message || error}`;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function getInitials(name) {
+            if (!name) return '?';
+            const parts = name.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function sexClass(sex) {
+            const s = (sex || '').toLowerCase();
+            if (s === 'male') return 'male';
+            if (s === 'female') return 'female';
+            return 'other';
+        }
+
+        // ============================================================
+        // FETCH DATA FROM SUPABASE
+        // ============================================================
+        async function fetchAllData() {
+            try {
+                // Fetch students
+                const { data: studentData, error: studentError } = await supabaseClient
+                    .from('students')
+                    .select('*')
+                    .order('name');
+
+                if (studentError) throw studentError;
+
+                // Fetch advances
+                const { data: advanceData, error: advanceError } = await supabaseClient
+                    .from('advances')
+                    .select('*')
+                    .order('date', { ascending: false });
+
+                if (advanceError) throw advanceError;
+
+                students = (studentData || []).map(s => ({
+                    id: s.id,
+                    name: s.name,
+                    class: s.class,
+                    sex: s.sex || '—',
+                    mobile: s.mobile || '—'
+                }));
+
+                advances = (advanceData || []).map(a => ({
+                    id: a.id,
+                    studentId: a.student_id,
+                    studentName: a.student_name,
+                    amount: Number(a.amount) || 0,
+                    date: a.date || ''
+                }));
+
+                setConnectionStatus(true, 'Connected to Supabase · ' + students.length + ' students, ' + advances.length + ' receipts');
+                refreshAll();
+            } catch (error) {
+                console.error('Fetch error:', error);
+                setConnectionStatus(false, 'Error: ' + (error.message || 'Could not fetch data'));
+                // Show error in lists
+                studentListContainer.innerHTML = `<div class="empty-message" style="padding: 1rem; margin: 0; border: none; background: transparent; color: #b02a37;">
+                    <i class="fas fa-exclamation-triangle"></i> Could not load students. ${escapeHtml(error.message || '')}
+                </div>`;
+                advanceListContainer.innerHTML = `<div class="empty-message" style="padding: 1rem; margin: 0; border: none; background: transparent; color: #b02a37;">
+                    <i class="fas fa-exclamation-triangle"></i> Could not load advances. ${escapeHtml(error.message || '')}
+                </div>`;
+            }
+        }
+
+        // ============================================================
+        // RENDER FUNCTIONS
+        // ============================================================
+        function renderStudentList() {
+            if (!students.length) {
+                studentListContainer.innerHTML = `<div class="empty-message" style="padding: 1rem; margin: 0; border: none; background: transparent;">
+                    <i class="fas fa-user-plus" style="font-size: 1.2rem;"></i> No students added yet.
+                </div>`;
+                studentCountBadge.textContent = '0';
+                return;
+            }
+            let html = '';
+            students.forEach(s => {
+                html += `<div class="list-item" data-id="${s.id}">
+                    <div class="info">
+                        <i class="fas fa-user-circle" style="color:#2a7faa;"></i>
+                        <strong>${escapeHtml(s.name)}</strong> · ${escapeHtml(s.class)}
+                        <span class="badge" style="margin-left:6px;">${escapeHtml(s.sex || '—')}</span>
+                        <span style="font-size:0.78rem; color:#6b86a0; margin-left:6px;">${escapeHtml(s.mobile || '')}</span>
+                    </div>
+                    <div class="actions">
+                        <button class="action-icon-btn edit" title="Edit student" data-action="edit-student" data-id="${s.id}"><i class="fas fa-pen"></i></button>
+                        <button class="action-icon-btn delete" title="Delete student" data-action="delete-student" data-id="${s.id}"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                </div>`;
+            });
+            studentListContainer.innerHTML = html;
+            studentCountBadge.textContent = students.length;
+        }
+
+        function renderAdvanceList() {
+            if (!advances.length) {
+                advanceListContainer.innerHTML = `<div class="empty-message" style="padding: 1rem; margin: 0; border: none; background: transparent;">
+                    <i class="fas fa-receipt" style="font-size: 1.2rem;"></i> No advances recorded.
+                </div>`;
+                advanceCountBadge.textContent = '0';
+                return;
+            }
+            let html = '';
+            advances.forEach(a => {
+                html += `<div class="list-item" data-id="${a.id}">
+                    <div class="info">
+                        <i class="fas fa-user" style="color:#1e7e5a;"></i>
+                        <strong>${escapeHtml(a.studentName)}</strong>
+                        <span style="font-weight:600; color:#1e3c72; margin-left:6px;">₹${a.amount}</span>
+                        <span style="font-size:0.75rem; color:#7a94ae; margin-left:6px;">${a.date || ''}</span>
+                    </div>
+                    <div class="actions">
+                        <button class="action-icon-btn edit" title="Edit receipt" data-action="edit-advance" data-id="${a.id}"><i class="fas fa-pen"></i></button>
+                        <button class="action-icon-btn delete" title="Delete receipt" data-action="delete-advance" data-id="${a.id}"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                </div>`;
+            });
+            advanceListContainer.innerHTML = html;
+            advanceCountBadge.textContent = advances.length;
+        }
+
+        function updateAdvanceStudentSelect() {
+            const currentVal = advanceStudentSelect.value;
+            advanceStudentSelect.innerHTML = '<option value="">— select student —</option>';
+            students.forEach(s => {
+                const option = document.createElement('option');
+                option.value = s.id;
+                option.textContent = `${s.name} (${s.class})`;
+                advanceStudentSelect.appendChild(option);
+            });
+            if (currentVal && students.some(s => s.id === currentVal)) {
+                advanceStudentSelect.value = currentVal;
+            }
+        }
+
+        function getReportData() {
+            // Group advances by student_id (or student_name as fallback)
+            const advanceMap = {};
+            advances.forEach(a => {
+                const key = a.studentId || a.studentName;
+                if (!advanceMap[key]) advanceMap[key] = 0;
+                advanceMap[key] += Number(a.amount) || 0;
+            });
+
+            const rows = students.map(s => {
+                const total = advanceMap[s.id] || advanceMap[s.name] || 0;
+                return { name: s.name, class: s.class, sex: s.sex || '', mobile: s.mobile || '', totalAdvance: total };
+            });
+
+            // Include advances for students not in the list
+            const studentIds = new Set(students.map(s => s.id));
+            const studentNames = new Set(students.map(s => s.name));
+            for (const [key, total] of Object.entries(advanceMap)) {
+                if (!studentIds.has(key) && !studentNames.has(key)) {
+                    const adv = advances.find(a => a.studentId === key || a.studentName === key);
+                    rows.push({
+                        name: adv ? adv.studentName : key,
+                        class: '—', sex: '—', mobile: '—', totalAdvance: total
+                    });
+                }
+            }
+            return rows;
+        }
+
+        function renderReportTable() {
+            const rows = getReportData();
+
+            // Update stats
+            const totalCollected = rows.reduce((sum, r) => sum + r.totalAdvance, 0);
+            const avgAdvance = students.length > 0 ? totalCollected / students.length : 0;
+            statStudents.textContent = students.length;
+            statReceipts.textContent = advances.length;
+            statTotal.textContent = '₹' + totalCollected.toFixed(2);
+            statAvg.textContent = '₹' + avgAdvance.toFixed(2);
+
+            if (rows.length === 0) {
+                reportTableBody.innerHTML = '';
+                reportTableFoot.style.display = 'none';
+                reportEmptyMessage.style.display = 'block';
+                document.querySelector('.table-wrapper table').style.display = 'none';
+                return;
+            }
+            document.querySelector('.table-wrapper table').style.display = 'table';
+            reportEmptyMessage.style.display = 'none';
+            reportTableFoot.style.display = '';
+
+            let html = '';
+            rows.forEach(r => {
+                const initials = getInitials(r.name);
+                const sexCls = sexClass(r.sex);
+                const amountCls = r.totalAdvance === 0 ? 'amount-badge zero' : 'amount-badge';
+                html += `<tr>
+                    <td>
+                        <span class="cell-name">
+                            <span class="avatar-circle">${escapeHtml(initials)}</span>
+                            <span>${escapeHtml(r.name)}</span>
+                        </span>
+                    </td>
+                    <td><span class="class-pill">${escapeHtml(r.class)}</span></td>
+                    <td><span class="sex-pill ${sexCls}">${escapeHtml(r.sex || '—')}</span></td>
+                    <td class="mobile-cell">${escapeHtml(r.mobile || '—')}</td>
+                    <td style="text-align:right;"><span class="${amountCls}">₹${r.totalAdvance.toFixed(2)}</span></td>
+                </tr>`;
+            });
+            reportTableBody.innerHTML = html;
+            grandTotalCell.textContent = '₹' + totalCollected.toFixed(2);
+        }
+
+        function refreshAll() {
+            renderStudentList();
+            renderAdvanceList();
+            updateAdvanceStudentSelect();
+            renderReportTable();
+        }
+
+        // ============================================================
+        // CRUD OPERATIONS (Supabase)
+        // ============================================================
+
+        // --- Add student ---
+        addStudentBtn.addEventListener('click', async function() {
+            const name = studentNameInput.value.trim();
+            const cls = studentClassInput.value.trim();
+            const sex = studentSexSelect.value;
+            const mobile = studentMobileInput.value.trim();
+
+            if (!name) { alert('Student name is required.'); return; }
+            if (!cls) { alert('Class is required.'); return; }
+            if (!isOnline) { alert('Not connected to Supabase. Please refresh.'); return; }
+
+            if (students.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+                if (!confirm('A student with this name already exists. Add anyway?')) return;
+            }
+
+            addStudentBtn.disabled = true;
+            addStudentBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding…';
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('students')
+                    .insert([{ name, class: cls, sex: sex || '—', mobile: mobile || '—' }])
+                    .select();
+
+                if (error) throw error;
+
+                studentNameInput.value = '';
+                studentClassInput.value = '';
+                studentSexSelect.value = '';
+                studentMobileInput.value = '';
+
+                await fetchAllData();
+            } catch (error) {
+                alert(showError('Could not add student', error));
+            } finally {
+                addStudentBtn.disabled = !isOnline;
+                addStudentBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Add student';
+            }
+        });
+
+        // --- Add advance ---
+        addAdvanceBtn.addEventListener('click', async function() {
+            const studentId = advanceStudentSelect.value;
+            const amount = parseFloat(advanceAmountInput.value);
+            const date = advanceDateInput.value;
+
+            if (!studentId) { alert('Please select a student.'); return; }
+            if (isNaN(amount) || amount <= 0) { alert('Enter a valid positive amount.'); return; }
+            if (!date) { alert('Please select a date.'); return; }
+            if (!isOnline) { alert('Not connected to Supabase. Please refresh.'); return; }
+
+            const student = students.find(s => s.id === studentId);
+            if (!student) { alert('Student not found.'); return; }
+
+            addAdvanceBtn.disabled = true;
+            addAdvanceBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('advances')
+                    .insert([{
+                        student_id: studentId,
+                        student_name: student.name,
+                        amount: amount,
+                        date: date
+                    }])
+                    .select();
+
+                if (error) throw error;
+
+                advanceAmountInput.value = '';
+                advanceDateInput.value = '';
+
+                await fetchAllData();
+            } catch (error) {
+                alert(showError('Could not record advance', error));
+            } finally {
+                addAdvanceBtn.disabled = !isOnline;
+                addAdvanceBtn.innerHTML = '<i class="fas fa-save"></i> Record advance';
+            }
+        });
+
+        // --- Edit student (open modal) ---
+        studentListContainer.addEventListener('click', function(e) {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const id = btn.dataset.id;
+
+            if (action === 'edit-student') {
+                const s = students.find(x => x.id === id);
+                if (!s) return;
+                editStudentId.value = s.id;
+                editStudentName.value = s.name;
+                editStudentClass.value = s.class;
+                editStudentSex.value = s.sex || 'Male';
+                editStudentMobile.value = s.mobile || '';
+                editStudentModal.classList.add('active');
+            } else if (action === 'delete-student') {
+                const s = students.find(x => x.id === id);
+                if (!s) return;
+                if (!confirm(`Delete student "${s.name}"? Any advances linked to this student will also be removed.`)) return;
+                deleteStudent(id);
+            }
+        });
+
+        async function deleteStudent(id) {
+            if (!isOnline) { alert('Not connected to Supabase.'); return; }
+            try {
+                // Delete advances first (cascade)
+                const { error: advError } = await supabaseClient
+                    .from('advances')
+                    .delete()
+                    .eq('student_id', id);
+                if (advError) throw advError;
+
+                const { error: stuError } = await supabaseClient
+                    .from('students')
+                    .delete()
+                    .eq('id', id);
+                if (stuError) throw stuError;
+
+                await fetchAllData();
+            } catch (error) {
+                alert(showError('Could not delete student', error));
+            }
+        }
+
+        // --- Save edited student ---
+        cancelEditStudentBtn.addEventListener('click', () => editStudentModal.classList.remove('active'));
+        editStudentModal.addEventListener('click', (e) => { if (e.target === editStudentModal) editStudentModal.classList.remove('active'); });
+
+        saveEditStudentBtn.addEventListener('click', async function() {
+            const id = editStudentId.value;
+            const s = students.find(x => x.id === id);
+            if (!s) { editStudentModal.classList.remove('active'); return; }
+            const newName = editStudentName.value.trim();
+            const newClass = editStudentClass.value.trim();
+            if (!newName || !newClass) { alert('Name and class are required.'); return; }
+            if (!isOnline) { alert('Not connected to Supabase.'); return; }
+
+            if (students.some(x => x.id !== id && x.name.toLowerCase() === newName.toLowerCase())) {
+                if (!confirm('Another student with this name already exists. Continue?')) return;
+            }
+
+            saveEditStudentBtn.disabled = true;
+            saveEditStudentBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+
+            try {
+                const { error } = await supabaseClient
+                    .from('students')
+                    .update({ name: newName, class: newClass, sex: editStudentSex.value || '—', mobile: editStudentMobile.value.trim() || '—' })
+                    .eq('id', id);
+                if (error) throw error;
+
+                // If name changed, update all advances referencing old name
+                if (s.name !== newName) {
+                    const { error: advError } = await supabaseClient
+                        .from('advances')
+                        .update({ student_name: newName })
+                        .eq('student_id', id);
+                    if (advError) throw advError;
+                }
+
+                editStudentModal.classList.remove('active');
+                await fetchAllData();
+            } catch (error) {
+                alert(showError('Could not update student', error));
+            } finally {
+                saveEditStudentBtn.disabled = false;
+                saveEditStudentBtn.innerHTML = '<i class="fas fa-check"></i> Save changes';
+            }
+        });
+
+        // --- Advance list: edit / delete ---
+        advanceListContainer.addEventListener('click', function(e) {
+            const btn = e.target.closest('[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const id = btn.dataset.id;
+
+            if (action === 'edit-advance') {
+                const a = advances.find(x => x.id === id);
+                if (!a) return;
+                editAdvanceId.value = a.id;
+
+                // Populate student dropdown
+                editAdvanceStudentName.innerHTML = '';
+                students.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.id;
+                    opt.textContent = `${s.name} (${s.class})`;
+                    editAdvanceStudentName.appendChild(opt);
+                });
+                // If student not found, add the stored name
+                if (!students.some(s => s.id === a.studentId)) {
+                    const opt = document.createElement('option');
+                    opt.value = a.studentId || 'unknown';
+                    opt.textContent = a.studentName + ' (removed)';
+                    editAdvanceStudentName.appendChild(opt);
+                }
+                editAdvanceStudentName.value = a.studentId || '';
+                editAdvanceAmount.value = a.amount;
+                editAdvanceDate.value = a.date || '';
+                editAdvanceModal.classList.add('active');
+            } else if (action === 'delete-advance') {
+                const a = advances.find(x => x.id === id);
+                if (!a) return;
+                if (!confirm(`Delete advance of ₹${a.amount} for "${a.studentName}"?`)) return;
+                deleteAdvance(id);
+            }
+        });
+
+        async function deleteAdvance(id) {
+            if (!isOnline) { alert('Not connected to Supabase.'); return; }
+            try {
+                const { error } = await supabaseClient
+                    .from('advances')
+                    .delete()
+                    .eq('id', id);
+                if (error) throw error;
+                await fetchAllData();
+            } catch (error) {
+                alert(showError('Could not delete advance', error));
+            }
+        }
+
+        // --- Save edited advance ---
+        cancelEditAdvanceBtn.addEventListener('click', () => editAdvanceModal.classList.remove('active'));
+        editAdvanceModal.addEventListener('click', (e) => { if (e.target === editAdvanceModal) editAdvanceModal.classList.remove('active'); });
+
+        saveEditAdvanceBtn.addEventListener('click', async function() {
+            const id = editAdvanceId.value;
+            const a = advances.find(x => x.id === id);
+            if (!a) { editAdvanceModal.classList.remove('active'); return; }
+            const newStudentId = editAdvanceStudentName.value;
+            const newAmount = parseFloat(editAdvanceAmount.value);
+            const newDate = editAdvanceDate.value;
+            if (!newStudentId) { alert('Select a student.'); return; }
+            if (isNaN(newAmount) || newAmount <= 0) { alert('Enter a valid amount.'); return; }
+            if (!newDate) { alert('Select a date.'); return; }
+            if (!isOnline) { alert('Not connected to Supabase.'); return; }
+
+            const student = students.find(s => s.id === newStudentId);
+            if (!student) { alert('Student not found.'); return; }
+
+            saveEditAdvanceBtn.disabled = true;
+            saveEditAdvanceBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+
+            try {
+                const { error } = await supabaseClient
+                    .from('advances')
+                    .update({
+                        student_id: newStudentId,
+                        student_name: student.name,
+                        amount: newAmount,
+                        date: newDate
+                    })
+                    .eq('id', id);
+                if (error) throw error;
+
+                editAdvanceModal.classList.remove('active');
+                await fetchAllData();
+            } catch (error) {
+                alert(showError('Could not update advance', error));
+            } finally {
+                saveEditAdvanceBtn.disabled = false;
+                saveEditAdvanceBtn.innerHTML = '<i class="fas fa-check"></i> Save changes';
+            }
+        });
+
+        // ============================================================
+        // BULK UPLOAD
+        // ============================================================
+        function handleBulkFile(file) {
+            const fileExt = file.name.split('.').pop().toLowerCase();
+            if (fileExt === 'csv') parseCSV(file);
+            else if (fileExt === 'xlsx' || fileExt === 'xls') parseExcel(file);
+            else { alert('Please upload a CSV or Excel file.'); bulkStatus.textContent = 'Unsupported file type.'; bulkStatus.className = 'status-msg error'; }
+        }
+
+        async function bulkInsertStudents(rows) {
+            if (!isOnline) { bulkStatus.textContent = 'Not connected to Supabase.'; bulkStatus.className = 'status-msg error'; return; }
+
+            // Filter duplicates (by name, case-insensitive)
+            const existingNames = new Set(students.map(s => s.name.toLowerCase()));
+            const newRows = rows.filter(r => r.name && r.class && !existingNames.has(r.name.toLowerCase()));
+
+            if (newRows.length === 0) {
+                bulkStatus.textContent = '⚠️ No new students to import (all duplicates or missing data).';
+                bulkStatus.className = 'status-msg error';
+                return;
+            }
+
+            bulkStatus.textContent = `Importing ${newRows.length} students…`;
+            bulkStatus.className = 'status-msg';
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('students')
+                    .insert(newRows)
+                    .select();
+
+                if (error) throw error;
+
+                bulkStatus.textContent = `✅ ${newRows.length} students imported successfully.`;
+                bulkStatus.className = 'status-msg';
+                bulkFileInput.value = '';
+                uploadBulkBtn.disabled = true;
+                await fetchAllData();
+            } catch (error) {
+                bulkStatus.textContent = showError('Bulk import failed', error);
+                bulkStatus.className = 'status-msg error';
+            }
+        }
+
+        function parseCSV(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                const rows = text.split(/\r?\n/).filter(row => row.trim() !== '');
+                if (rows.length < 2) { bulkStatus.textContent = 'CSV must have at least one data row.'; bulkStatus.className = 'status-msg error'; return; }
+                const header = rows[0].split(',').map(h => h.trim().toLowerCase());
+                const nameIdx = header.indexOf('name');
+                const classIdx = header.indexOf('class');
+                const sexIdx = header.indexOf('sex');
+                const mobileIdx = header.indexOf('mobile');
+                if (nameIdx === -1 || classIdx === -1) { bulkStatus.textContent = 'CSV must contain "Name" and "Class" columns.'; bulkStatus.className = 'status-msg error'; return; }
+
+                const newStudents = [];
+                for (let i = 1; i < rows.length; i++) {
+                    const cols = rows[i].split(',').map(c => c.trim());
+                    if (cols.length < 2) continue;
+                    const name = cols[nameIdx] || '';
+                    const cls = cols[classIdx] || '';
+                    if (!name || !cls) continue;
+                    newStudents.push({
+                        name,
+                        class: cls,
+                        sex: sexIdx !== -1 ? (cols[sexIdx] || '—') : '—',
+                        mobile: mobileIdx !== -1 ? (cols[mobileIdx] || '—') : '—'
+                    });
+                }
+                bulkInsertStudents(newStudents);
+            };
+            reader.readAsText(file);
+        }
+
+        function parseExcel(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                if (jsonData.length < 2) { bulkStatus.textContent = 'Excel file must have a header and data.'; bulkStatus.className = 'status-msg error'; return; }
+                const header = jsonData[0].map(h => String(h).trim().toLowerCase());
+                const nameIdx = header.indexOf('name');
+                const classIdx = header.indexOf('class');
+                const sexIdx = header.indexOf('sex');
+                const mobileIdx = header.indexOf('mobile');
+                if (nameIdx === -1 || classIdx === -1) { bulkStatus.textContent = 'Excel must contain "Name" and "Class" columns.'; bulkStatus.className = 'status-msg error'; return; }
+
+                const newStudents = [];
+                for (let i = 1; i < jsonData.length; i++) {
+                    const row = jsonData[i];
+                    if (!row || row.length < 2) continue;
+                    const name = row[nameIdx] ? String(row[nameIdx]).trim() : '';
+                    const cls = row[classIdx] ? String(row[classIdx]).trim() : '';
+                    if (!name || !cls) continue;
+                    newStudents.push({
+                        name,
+                        class: cls,
+                        sex: sexIdx !== -1 && row[sexIdx] ? String(row[sexIdx]).trim() : '—',
+                        mobile: mobileIdx !== -1 && row[mobileIdx] ? String(row[mobileIdx]).trim() : '—'
+                    });
+                }
+                bulkInsertStudents(newStudents);
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        bulkFileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) { uploadBulkBtn.disabled = !isOnline; bulkStatus.textContent = `Selected: ${e.target.files[0].name}`; bulkStatus.className = 'status-msg'; }
+            else { uploadBulkBtn.disabled = true; bulkStatus.textContent = ''; }
+        });
+
+        uploadBulkBtn.addEventListener('click', function() {
+            if (bulkFileInput.files.length === 0) { bulkStatus.textContent = 'Please choose a file first.'; bulkStatus.className = 'status-msg error'; return; }
+            handleBulkFile(bulkFileInput.files[0]);
+        });
+
+        downloadSampleBtn.addEventListener('click', function() {
+            const csvContent = 'Name,Class,Sex,Mobile\nRohan Sharma,10-A,Male,9876543210\nPriya Patel,10-B,Female,8765432109\nAmit Singh,10-A,Male,7654321098';
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.setAttribute('download', 'sample_students.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            bulkStatus.textContent = 'Sample CSV downloaded.';
+            bulkStatus.className = 'status-msg';
+        });
+
+        // ============================================================
+        // BACKUP & RESTORE
+        // ============================================================
+        backupBtn.addEventListener('click', function() {
+            const backupData = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                students: students,
+                advances: advances
+            };
+            const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+            link.href = url;
+            link.setAttribute('download', `tour_backup_${timestamp}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            backupStatus.textContent = `✅ Backup created (${students.length} students, ${advances.length} advances).`;
+            backupStatus.className = 'status-msg';
+        });
+
+        restoreFileInput.addEventListener('change', async function(e) {
+            if (e.target.files.length === 0) return;
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (!data.students || !Array.isArray(data.students) || !data.advances || !Array.isArray(data.advances)) {
+                        throw new Error('Invalid backup file format.');
+                    }
+                    if (!confirm(`This will replace ALL current data in Supabase with ${data.students.length} students and ${data.advances.length} advances. Continue?`)) {
+                        restoreFileInput.value = '';
+                        return;
+                    }
+                    if (!isOnline) { backupStatus.textContent = 'Not connected to Supabase.'; backupStatus.className = 'status-msg error'; restoreFileInput.value = ''; return; }
+
+                    backupStatus.textContent = 'Restoring…';
+                    backupStatus.className = 'status-msg';
+
+                    // Clear existing data
+                    await supabaseClient.from('advances').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                    await supabaseClient.from('students').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+
+                    // Insert students
+                    const studentRows = data.students.map(s => ({
+                        name: s.name || 'Unknown',
+                        class: s.class || '—',
+                        sex: s.sex || '—',
+                        mobile: s.mobile || '—'
+                    }));
+                    if (studentRows.length > 0) {
+                        const { error: stuError } = await supabaseClient.from('students').insert(studentRows);
+                        if (stuError) throw stuError;
+                    }
+
+                    // Insert advances (map student name to id)
+                    const { data: newStudents, error: fetchError } = await supabaseClient.from('students').select('id, name');
+                    if (fetchError) throw fetchError;
+
+                    const nameToId = {};
+                    newStudents.forEach(s => { nameToId[s.name] = s.id; });
+
+                    const advanceRows = data.advances.map(a => ({
+                        student_id: nameToId[a.studentName] || nameToId[a.student_name] || null,
+                        student_name: a.studentName || a.student_name || 'Unknown',
+                        amount: Number(a.amount) || 0,
+                        date: a.date || ''
+                    }));
+                    if (advanceRows.length > 0) {
+                        const { error: advError } = await supabaseClient.from('advances').insert(advanceRows);
+                        if (advError) throw advError;
+                    }
+
+                    backupStatus.textContent = `✅ Restored ${studentRows.length} students and ${advanceRows.length} advances.`;
+                    backupStatus.className = 'status-msg';
+                    restoreFileInput.value = '';
+                    await fetchAllData();
+                } catch (err) {
+                    backupStatus.textContent = showError('Restore failed', err);
+                    backupStatus.className = 'status-msg error';
+                    restoreFileInput.value = '';
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        clearAllBtn.addEventListener('click', async function() {
+            if (!confirm('⚠️ This will permanently delete ALL students and advances from Supabase. Are you sure?')) return;
+            if (!confirm('Double‑check: this action cannot be undone. Proceed with clearing everything?')) return;
+            if (!isOnline) { alert('Not connected to Supabase.'); return; }
+
+            backupStatus.textContent = 'Clearing…';
+            backupStatus.className = 'status-msg';
+
+            try {
+                await supabaseClient.from('advances').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                await supabaseClient.from('students').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                backupStatus.textContent = '🧹 All data cleared.';
+                backupStatus.className = 'status-msg';
+                await fetchAllData();
+            } catch (err) {
+                backupStatus.textContent = showError('Clear failed', err);
+                backupStatus.className = 'status-msg error';
+            }
+        });
+
+        // ============================================================
+        // PDF EXPORT
+        // ============================================================
+        document.getElementById('exportPdfBtn').addEventListener('click', function() {
+            const rows = getReportData();
+            if (rows.length === 0) { alert('No data to export. Add students and advances first.'); return; }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const totalCollected = rows.reduce((s, r) => s + r.totalAdvance, 0);
+
+            // Header band
+            doc.setFillColor(30, 60, 114);
+            doc.rect(0, 0, 210, 38, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(20);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Tour Advance Report', 14, 18);
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.text('Generated: ' + new Date().toLocaleString() + '  ·  Supabase', 14, 28);
+
+            // Summary line
+            doc.setTextColor(60, 60, 60);
+            doc.setFontSize(10);
+            doc.text(`Students: ${students.length}   |   Receipts: ${advances.length}   |   Total Collected: ₹${totalCollected.toFixed(2)}`, 14, 48);
+
+            const tableBody = rows.map(r => [
+                r.name, r.class, r.sex, r.mobile, '₹' + r.totalAdvance.toFixed(2)
+            ]);
+
+            doc.autoTable({
+                head: [['Name', 'Class', 'Sex', 'Mobile', 'Total Advance (₹)']],
+                body: tableBody,
+                startY: 54,
+                theme: 'grid',
+                headStyles: { fillColor: [30, 60, 114], textColor: 255, fontStyle: 'bold' },
+                alternateRowStyles: { fillColor: [240, 247, 255] },
+                styles: { fontSize: 9, cellPadding: 3 },
+                columnStyles: { 4: { halign: 'right', fontStyle: 'bold' } },
+                foot: [['', '', '', 'Grand Total', '₹' + totalCollected.toFixed(2)]],
+                footStyles: { fillColor: [235, 243, 250], textColor: [30, 60, 114], fontStyle: 'bold' }
+            });
+
+            doc.save('tour_advance_report.pdf');
+        });
+
+        // ============================================================
+        // EXCEL EXPORT
+        // ============================================================
+        document.getElementById('exportExcelBtn').addEventListener('click', function() {
+            const rows = getReportData();
+            if (rows.length === 0) { alert('No data to export.'); return; }
+
+            const totalCollected = rows.reduce((s, r) => s + r.totalAdvance, 0);
+
+            const wsData = [
+                ['TOUR ADVANCE REPORT (Supabase)'],
+                ['Generated', new Date().toLocaleString()],
+                ['Students', students.length, 'Receipts', advances.length],
+                ['Total Collected', '₹' + totalCollected.toFixed(2)],
+                [],
+                ['Name', 'Class', 'Sex', 'Mobile', 'Total Advance (₹)']
+            ];
+            rows.forEach(r => wsData.push([r.name, r.class, r.sex, r.mobile, r.totalAdvance]));
+            wsData.push([]);
+            wsData.push(['', '', '', 'GRAND TOTAL', totalCollected]);
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+            ws['!cols'] = [{ wch: 24 }, { wch: 12 }, { wch: 10 }, { wch: 16 }, { wch: 18 }];
+            ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }];
+
+            XLSX.utils.book_append_sheet(wb, ws, 'Tour Advances');
+            XLSX.writeFile(wb, 'tour_advance_report.xlsx');
+        });
+
+        // ============================================================
+        // INITIAL LOAD
+        // ============================================================
+        // Set default date to today
+        advanceDateInput.valueAsDate = new Date();
+
+        // Test connection and load data
+        fetchAllData();
+
+        // Refresh data every 30 seconds (optional, for multi-user sync)
+        setInterval(fetchAllData, 30000);
+
+        // Re-check connection on window focus
+        window.addEventListener('focus', fetchAllData);
+    })();
+</script>
+</body>
+</html>
